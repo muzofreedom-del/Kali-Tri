@@ -15,6 +15,8 @@ import {
   Flame,
   Binary,
   Usb,
+  Bug,
+  Smartphone,
 } from 'lucide-react';
 import { FsNode } from '../core/virtualFs';
 import {
@@ -23,6 +25,7 @@ import {
   NetHunterHidTab,
   PacketSnifferTab,
 } from './SecuritySuiteExtra';
+import { AndroidSecurityTab, MalwareAnalysisTab } from './MalwareAndroidTabs';
 import {
   buildHydraCommand,
   calculatePasswordEntropy,
@@ -53,6 +56,8 @@ export type WorkbenchTab =
   | 'wireless'
   | 'hydra'
   | 'forensics'
+  | 'malware'
+  | 'android'
   | 'hid';
 
 interface ToolWorkbenchProps {
@@ -77,6 +82,8 @@ const TABS: Array<{ id: WorkbenchTab; label: string; icon: React.ReactNode }> = 
   { id: 'wireless', label: 'Wireless', icon: <Wifi className="w-4 h-4" /> },
   { id: 'hydra', label: 'Hydra', icon: <KeyRound className="w-4 h-4" /> },
   { id: 'forensics', label: 'Forensics & RE', icon: <Binary className="w-4 h-4" /> },
+  { id: 'malware', label: 'Malware & YARA', icon: <Bug className="w-4 h-4" /> },
+  { id: 'android', label: 'Android & ADB', icon: <Smartphone className="w-4 h-4" /> },
   { id: 'hid', label: 'USB HID', icon: <Usb className="w-4 h-4" /> },
 ];
 
@@ -203,7 +210,7 @@ export const ToolWorkbench: React.FC<ToolWorkbenchProps> = ({
   );
 
   return (
-    <div className="flex-1 flex flex-col overflow-hidden bg-slate-50/95 dark:bg-[#0B0F17]/95">
+    <div className="flex-1 flex flex-col overflow-hidden bg-[#050708]">
       {/* Sub-navigation for Visual Security Tools */}
       <div className="px-4 sm:px-6 lg:px-8 pt-4 pb-3 border-b border-slate-200 dark:border-slate-800 shrink-0">
         <div className="max-w-6xl mx-auto">
@@ -234,7 +241,7 @@ export const ToolWorkbench: React.FC<ToolWorkbenchProps> = ({
                   onClick={() => onChangeTab(t.id)}
                   className={`min-h-[42px] px-3.5 py-2 rounded-xl text-xs font-medium inline-flex items-center gap-2 whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                     active
-                      ? 'bg-[#2E86DE] text-white'
+                      ? 'bg-emerald-600 text-white'
                       : 'bg-slate-200/70 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 hover:bg-slate-300/70 dark:hover:bg-slate-700/80'
                   }`}
                 >
@@ -254,7 +261,7 @@ export const ToolWorkbench: React.FC<ToolWorkbenchProps> = ({
             <>
               <form
                 onSubmit={handleRunNmap}
-                className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#131B26] p-4 sm:p-5 space-y-4"
+                className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-[#0C1115] p-4 sm:p-5 space-y-4"
               >
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div>
@@ -270,7 +277,7 @@ export const ToolWorkbench: React.FC<ToolWorkbenchProps> = ({
                       value={nmapTarget}
                       onChange={(e) => setNmapTarget(e.target.value)}
                       placeholder="192.168.1.1"
-                      className="w-full min-h-[44px] px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B0F17] font-mono text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#2E86DE]/60"
+                      className="w-full min-h-[44px] px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-[#050708] font-mono text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500/60"
                     />
                   </div>
                   <div>
@@ -284,7 +291,7 @@ export const ToolWorkbench: React.FC<ToolWorkbenchProps> = ({
                       id="nmap-profile"
                       value={nmapProfile}
                       onChange={(e) => setNmapProfile(e.target.value as NmapProfile)}
-                      className="w-full min-h-[44px] px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B0F17] text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#2E86DE]/60"
+                      className="w-full min-h-[44px] px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-[#050708] text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500/60"
                     >
                       <option value="quick">Quick Fast Scan (-F)</option>
                       <option value="stealth">Stealth SYN (-sS)</option>
@@ -306,7 +313,7 @@ export const ToolWorkbench: React.FC<ToolWorkbenchProps> = ({
                       value={nmapPorts}
                       onChange={(e) => setNmapPorts(e.target.value)}
                       placeholder="22,80,443,8080"
-                      className="w-full min-h-[44px] px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B0F17] font-mono text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#2E86DE]/60"
+                      className="w-full min-h-[44px] px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-[#050708] font-mono text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500/60"
                     />
                   </div>
                 </div>
@@ -332,7 +339,7 @@ export const ToolWorkbench: React.FC<ToolWorkbenchProps> = ({
                     </button>
                     <button
                       type="submit"
-                      className="min-h-[44px] px-5 rounded-xl bg-[#2E86DE] hover:bg-[#2573C2] text-white text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer"
+                      className="min-h-[44px] px-5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer"
                     >
                       <Play className="w-3.5 h-3.5" />
                       <span>Run Scan</span>
@@ -341,7 +348,7 @@ export const ToolWorkbench: React.FC<ToolWorkbenchProps> = ({
                 </div>
               </form>
 
-              <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#131B26] overflow-hidden">
+              <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-[#0C1115] overflow-hidden">
                 <div className="px-4 sm:px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs">
                   <span className="font-semibold text-slate-900 dark:text-white">
                     Host: {nmapResult.target} ({nmapResult.resolvedIp})
@@ -400,7 +407,7 @@ export const ToolWorkbench: React.FC<ToolWorkbenchProps> = ({
             <>
               <form
                 onSubmit={handleRunDns}
-                className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#131B26] p-4 sm:p-5 flex flex-col sm:flex-row items-stretch sm:items-end gap-3"
+                className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-[#0C1115] p-4 sm:p-5 flex flex-col sm:flex-row items-stretch sm:items-end gap-3"
               >
                 <div className="flex-1">
                   <label
@@ -415,7 +422,7 @@ export const ToolWorkbench: React.FC<ToolWorkbenchProps> = ({
                     value={dnsDomain}
                     onChange={(e) => setDnsDomain(e.target.value)}
                     placeholder="kali.org"
-                    className="w-full min-h-[44px] px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B0F17] font-mono text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#2E86DE]/60"
+                    className="w-full min-h-[44px] px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-[#050708] font-mono text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500/60"
                   />
                 </div>
                 <button
@@ -428,7 +435,7 @@ export const ToolWorkbench: React.FC<ToolWorkbenchProps> = ({
                 </button>
                 <button
                   type="submit"
-                  className="min-h-[44px] px-5 rounded-xl bg-[#2E86DE] hover:bg-[#2573C2] text-white text-xs font-medium inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                  className="min-h-[44px] px-5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-medium inline-flex items-center justify-center gap-1.5 cursor-pointer"
                 >
                   <Play className="w-3.5 h-3.5" />
                   <span>Query DNS &amp; WHOIS</span>
@@ -441,7 +448,7 @@ export const ToolWorkbench: React.FC<ToolWorkbenchProps> = ({
               )}
 
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-                <div className="lg:col-span-7 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#131B26] overflow-hidden">
+                <div className="lg:col-span-7 rounded-2xl border border-slate-200 dark:border-slate-800 bg-[#0C1115] overflow-hidden">
                   <div className="px-4 py-3 border-b border-slate-200 dark:border-slate-800 text-xs font-semibold text-slate-900 dark:text-white">
                     DNS Answer Section
                   </div>
@@ -457,7 +464,7 @@ export const ToolWorkbench: React.FC<ToolWorkbenchProps> = ({
                       <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80 font-mono">
                         {dnsRecords.map((rec, i) => (
                           <tr key={`${rec.type}-${i}`}>
-                            <td className="py-2.5 px-4 font-semibold text-[#2E86DE]">{rec.type}</td>
+                            <td className="py-2.5 px-4 font-semibold text-emerald-400">{rec.type}</td>
                             <td className="py-2.5 px-4 tabular-nums text-slate-500">{rec.ttl}</td>
                             <td className="py-2.5 px-4 text-slate-800 dark:text-slate-200 break-all">
                               {rec.value}
@@ -469,7 +476,7 @@ export const ToolWorkbench: React.FC<ToolWorkbenchProps> = ({
                   </div>
                 </div>
 
-                <div className="lg:col-span-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#131B26] p-4 sm:p-5">
+                <div className="lg:col-span-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-[#0C1115] p-4 sm:p-5">
                   <h2 className="text-xs font-semibold text-slate-900 dark:text-white mb-3">
                     WHOIS Summary · {whoisData.domain}
                   </h2>
@@ -504,7 +511,7 @@ export const ToolWorkbench: React.FC<ToolWorkbenchProps> = ({
             <>
               <form
                 onSubmit={handleRunWeb}
-                className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#131B26] p-4 sm:p-5 space-y-4"
+                className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-[#0C1115] p-4 sm:p-5 space-y-4"
               >
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div>
@@ -519,7 +526,7 @@ export const ToolWorkbench: React.FC<ToolWorkbenchProps> = ({
                       type="text"
                       value={webUrl}
                       onChange={(e) => setWebUrl(e.target.value)}
-                      className="w-full min-h-[44px] px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B0F17] font-mono text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#2E86DE]/60"
+                      className="w-full min-h-[44px] px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-[#050708] font-mono text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500/60"
                     />
                   </div>
                   <div>
@@ -533,7 +540,7 @@ export const ToolWorkbench: React.FC<ToolWorkbenchProps> = ({
                       id="web-mode"
                       value={webMode}
                       onChange={(e) => setWebMode(e.target.value as WebAuditMode)}
-                      className="w-full min-h-[44px] px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B0F17] text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#2E86DE]/60"
+                      className="w-full min-h-[44px] px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-[#050708] text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500/60"
                     >
                       <option value="gobuster">Gobuster (Directory Enum)</option>
                       <option value="nikto">Nikto (Headers &amp; Server)</option>
@@ -551,7 +558,7 @@ export const ToolWorkbench: React.FC<ToolWorkbenchProps> = ({
                       id="web-wordlist"
                       value={webWordlist}
                       onChange={(e) => setWebWordlist(e.target.value)}
-                      className="w-full min-h-[44px] px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B0F17] font-mono text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#2E86DE]/60"
+                      className="w-full min-h-[44px] px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-[#050708] font-mono text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500/60"
                     >
                       <option value="common.txt">common.txt</option>
                       <option value="rockyou-top50.txt">rockyou-top50.txt</option>
@@ -569,7 +576,7 @@ export const ToolWorkbench: React.FC<ToolWorkbenchProps> = ({
                   </code>
                   <button
                     type="submit"
-                    className="min-h-[44px] px-5 rounded-xl bg-[#2E86DE] hover:bg-[#2573C2] text-white text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer"
+                    className="min-h-[44px] px-5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer"
                   >
                     <Play className="w-3.5 h-3.5" />
                     <span>Run Web Audit</span>
@@ -577,7 +584,7 @@ export const ToolWorkbench: React.FC<ToolWorkbenchProps> = ({
                 </div>
               </form>
 
-              <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#131B26] overflow-hidden">
+              <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-[#0C1115] overflow-hidden">
                 <table className="w-full text-left text-xs">
                   <thead className="bg-slate-50 dark:bg-[#0F1520] text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
                     <tr>
@@ -593,7 +600,7 @@ export const ToolWorkbench: React.FC<ToolWorkbenchProps> = ({
                         <td className="py-2.5 px-4 font-mono text-slate-900 dark:text-slate-100">
                           {f.pathOrCheck}
                         </td>
-                        <td className="py-2.5 px-4 font-mono text-[#2E86DE]">{f.status}</td>
+                        <td className="py-2.5 px-4 font-mono text-emerald-400">{f.status}</td>
                         <td className="py-2.5 px-4 text-slate-600 dark:text-slate-300">{f.detail}</td>
                         <td className="py-2.5 px-4 text-right font-medium text-slate-700 dark:text-slate-300">
                           {f.severity}
@@ -607,7 +614,7 @@ export const ToolWorkbench: React.FC<ToolWorkbenchProps> = ({
           )}
 
           {activeTab === 'crypto' && (
-            <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#131B26] p-4 sm:p-5 space-y-5">
+            <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-[#0C1115] p-4 sm:p-5 space-y-5">
               <div className="flex flex-wrap gap-2">
                 {(
                   [
@@ -622,7 +629,7 @@ export const ToolWorkbench: React.FC<ToolWorkbenchProps> = ({
                     onClick={() => setCryptoMode(sub.id)}
                     className={`min-h-[40px] px-3.5 rounded-lg text-xs font-medium cursor-pointer ${
                       cryptoMode === sub.id
-                        ? 'bg-[#2E86DE] text-white'
+                        ? 'bg-emerald-600 text-white'
                         : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
                     }`}
                   >
@@ -645,7 +652,7 @@ export const ToolWorkbench: React.FC<ToolWorkbenchProps> = ({
                       type="text"
                       value={hashInput}
                       onChange={(e) => setHashInput(e.target.value)}
-                      className="w-full min-h-[44px] px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B0F17] font-mono text-xs sm:text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#2E86DE]/60"
+                      className="w-full min-h-[44px] px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-[#050708] font-mono text-xs sm:text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500/60"
                     />
                   </div>
                   <div className="flex flex-wrap gap-2">
@@ -684,7 +691,7 @@ export const ToolWorkbench: React.FC<ToolWorkbenchProps> = ({
                           </div>
                           <div className="text-xs text-slate-500 dark:text-slate-400">{m.notes}</div>
                         </div>
-                        <span className="text-xs font-mono font-medium text-[#2E86DE]">
+                        <span className="text-xs font-mono font-medium text-emerald-400">
                           {m.confidence}
                         </span>
                       </div>
@@ -707,7 +714,7 @@ export const ToolWorkbench: React.FC<ToolWorkbenchProps> = ({
                         id="codec-type"
                         value={codecType}
                         onChange={(e) => setCodecType(e.target.value as typeof codecType)}
-                        className="w-full min-h-[44px] px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B0F17] text-sm text-slate-900 dark:text-slate-100"
+                        className="w-full min-h-[44px] px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-[#050708] text-sm text-slate-900 dark:text-slate-100"
                       >
                         <option value="base64-enc">Base64 Encode</option>
                         <option value="base64-dec">Base64 Decode</option>
@@ -730,11 +737,11 @@ export const ToolWorkbench: React.FC<ToolWorkbenchProps> = ({
                         type="text"
                         value={codecInput}
                         onChange={(e) => setCodecInput(e.target.value)}
-                        className="w-full min-h-[44px] px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B0F17] font-mono text-sm text-slate-900 dark:text-slate-100"
+                        className="w-full min-h-[44px] px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-[#050708] font-mono text-sm text-slate-900 dark:text-slate-100"
                       />
                     </div>
                   </div>
-                  <div className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0B0F17]">
+                  <div className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-[#050708]">
                     <div className="text-xs text-slate-500 dark:text-slate-400 mb-1">Result</div>
                     {codecResult.error ? (
                       <p className="font-mono text-xs text-rose-500">{codecResult.error}</p>
@@ -762,18 +769,18 @@ export const ToolWorkbench: React.FC<ToolWorkbenchProps> = ({
                         type="text"
                         value={passwordInput}
                         onChange={(e) => setPasswordInput(e.target.value)}
-                        className="w-full min-h-[44px] px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B0F17] font-mono text-sm text-slate-900 dark:text-slate-100"
+                        className="w-full min-h-[44px] px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-[#050708] font-mono text-sm text-slate-900 dark:text-slate-100"
                       />
                     </div>
                     <button
                       type="button"
                       onClick={handleComputeSha256}
-                      className="min-h-[44px] px-4 rounded-xl bg-[#2E86DE] hover:bg-[#2573C2] text-white text-xs font-medium cursor-pointer"
+                      className="min-h-[44px] px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-medium cursor-pointer"
                     >
                       Compute SHA-256
                     </button>
                   </div>
-                  <div className="grid grid-cols-3 gap-3 text-xs p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0B0F17]">
+                  <div className="grid grid-cols-3 gap-3 text-xs p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-[#050708]">
                     <div>
                       <span className="text-slate-500">Entropy</span>
                       <div className="mt-1 font-mono tabular-nums text-base font-semibold text-slate-900 dark:text-white">
@@ -788,13 +795,13 @@ export const ToolWorkbench: React.FC<ToolWorkbenchProps> = ({
                     </div>
                     <div>
                       <span className="text-slate-500">Strength</span>
-                      <div className="mt-1 text-base font-semibold text-[#2E86DE]">
+                      <div className="mt-1 text-base font-semibold text-emerald-400">
                         {entropyStats.rating}
                       </div>
                     </div>
                   </div>
                   {sha256Output && (
-                    <div className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0B0F17]">
+                    <div className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-[#050708]">
                       <div className="text-xs text-slate-500 mb-1">WebCrypto SHA-256 Digest</div>
                       <div className="font-mono text-xs text-emerald-600 dark:text-emerald-400 break-all">
                         {sha256Output}
@@ -808,7 +815,7 @@ export const ToolWorkbench: React.FC<ToolWorkbenchProps> = ({
 
           {activeTab === 'wireless' && (
             <div className="space-y-5">
-              <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#131B26] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-[#0C1115] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
                   <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
                     Adapter: {monitorMode ? 'wlan0mon (Monitor Mode)' : 'wlan0 (Managed Mode)'}
@@ -824,7 +831,7 @@ export const ToolWorkbench: React.FC<ToolWorkbenchProps> = ({
                     className={`min-h-[44px] px-4 rounded-xl text-xs font-medium cursor-pointer transition-colors ${
                       monitorMode
                         ? 'bg-amber-600 hover:bg-amber-700 text-white'
-                        : 'bg-[#2E86DE] hover:bg-[#2573C2] text-white'
+                        : 'bg-emerald-600 hover:bg-emerald-500 text-white'
                     }`}
                   >
                     {monitorMode ? 'Disable Monitor Mode' : 'Enable Monitor Mode'}
@@ -844,7 +851,7 @@ export const ToolWorkbench: React.FC<ToolWorkbenchProps> = ({
                 </div>
               </div>
 
-              <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#131B26] overflow-hidden">
+              <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-[#0C1115] overflow-hidden">
                 <div className="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
                   <span className="text-xs font-semibold text-slate-900 dark:text-white">
                     Nearby 802.11 Networks (airodump-ng survey)
@@ -877,7 +884,7 @@ export const ToolWorkbench: React.FC<ToolWorkbenchProps> = ({
                           <td className="py-2.5 px-4 text-slate-600 dark:text-slate-300">{ap.bssid}</td>
                           <td className="py-2.5 px-4 tabular-nums">{ap.channel}</td>
                           <td className="py-2.5 px-4 tabular-nums">{ap.signalDbm} dBm</td>
-                          <td className="py-2.5 px-4 text-[#2E86DE]">{ap.encryption}</td>
+                          <td className="py-2.5 px-4 text-emerald-400">{ap.encryption}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -888,7 +895,7 @@ export const ToolWorkbench: React.FC<ToolWorkbenchProps> = ({
           )}
 
           {activeTab === 'hydra' && (
-            <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#131B26] p-4 sm:p-5 space-y-4">
+            <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-[#0C1115] p-4 sm:p-5 space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                 <div>
                   <label
@@ -901,7 +908,7 @@ export const ToolWorkbench: React.FC<ToolWorkbenchProps> = ({
                     id="hydra-svc"
                     value={hydraService}
                     onChange={(e) => setHydraService(e.target.value as typeof hydraService)}
-                    className="w-full min-h-[44px] px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B0F17] text-sm text-slate-900 dark:text-slate-100"
+                    className="w-full min-h-[44px] px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-[#050708] text-sm text-slate-900 dark:text-slate-100"
                   >
                     <option value="ssh">SSH</option>
                     <option value="ftp">FTP</option>
@@ -921,7 +928,7 @@ export const ToolWorkbench: React.FC<ToolWorkbenchProps> = ({
                     type="text"
                     value={hydraTarget}
                     onChange={(e) => setHydraTarget(e.target.value)}
-                    className="w-full min-h-[44px] px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B0F17] font-mono text-sm text-slate-900 dark:text-slate-100"
+                    className="w-full min-h-[44px] px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-[#050708] font-mono text-sm text-slate-900 dark:text-slate-100"
                   />
                 </div>
                 <div>
@@ -936,7 +943,7 @@ export const ToolWorkbench: React.FC<ToolWorkbenchProps> = ({
                     type="text"
                     value={hydraUser}
                     onChange={(e) => setHydraUser(e.target.value)}
-                    className="w-full min-h-[44px] px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B0F17] font-mono text-sm text-slate-900 dark:text-slate-100"
+                    className="w-full min-h-[44px] px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-[#050708] font-mono text-sm text-slate-900 dark:text-slate-100"
                   />
                 </div>
                 <div>
@@ -953,7 +960,7 @@ export const ToolWorkbench: React.FC<ToolWorkbenchProps> = ({
                     max={16}
                     value={hydraThreads}
                     onChange={(e) => setHydraThreads(Number(e.target.value))}
-                    className="w-full min-h-[44px] accent-[#2E86DE]"
+                    className="w-full min-h-[44px] accent-emerald-500"
                   />
                 </div>
               </div>
@@ -969,14 +976,14 @@ export const ToolWorkbench: React.FC<ToolWorkbenchProps> = ({
                   id="hydra-wl"
                   value={hydraWordlist}
                   onChange={(e) => setHydraWordlist(e.target.value)}
-                  className="w-full sm:w-72 min-h-[44px] px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B0F17] font-mono text-sm text-slate-900 dark:text-slate-100"
+                  className="w-full sm:w-72 min-h-[44px] px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-[#050708] font-mono text-sm text-slate-900 dark:text-slate-100"
                 >
                   <option value="rockyou-top50.txt">/usr/share/wordlists/rockyou-top50.txt</option>
                   <option value="common.txt">/usr/share/wordlists/common.txt</option>
                 </select>
               </div>
 
-              <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0B0F17] flex flex-wrap items-center justify-between gap-3">
+              <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-[#050708] flex flex-wrap items-center justify-between gap-3">
                 <code className="font-mono text-xs text-slate-800 dark:text-slate-200 break-all">
                   {hydraCmd}
                 </code>
@@ -992,7 +999,7 @@ export const ToolWorkbench: React.FC<ToolWorkbenchProps> = ({
                   <button
                     type="button"
                     onClick={() => onRunInTerminal(hydraCmd)}
-                    className="min-h-[44px] px-4 rounded-xl bg-[#2E86DE] hover:bg-[#2573C2] text-white text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer"
+                    className="min-h-[44px] px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer"
                   >
                     <Terminal className="w-3.5 h-3.5" />
                     <span>Send to Terminal</span>
@@ -1018,6 +1025,14 @@ export const ToolWorkbench: React.FC<ToolWorkbenchProps> = ({
           )}
 
           {activeTab === 'forensics' && <ForensicsReTab fs={fs} />}
+
+          {activeTab === 'malware' && (
+            <MalwareAnalysisTab onRunInTerminal={onRunInTerminal} />
+          )}
+
+          {activeTab === 'android' && (
+            <AndroidSecurityTab onRunInTerminal={onRunInTerminal} />
+          )}
 
           {activeTab === 'hid' && (
             <NetHunterHidTab

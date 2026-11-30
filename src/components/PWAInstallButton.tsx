@@ -20,7 +20,7 @@ export const PWAInstallButton: React.FC<{ compact?: boolean }> = ({ compact = fa
       <button
         type="button"
         onClick={install}
-        className={`inline-flex items-center justify-center gap-2 rounded-xl bg-[#2E86DE] text-white font-medium transition-colors hover:bg-[#2573C2] min-h-[44px] whitespace-nowrap shrink-0 ${
+        className={`inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 text-white font-medium transition-colors hover:bg-emerald-500 min-h-[44px] whitespace-nowrap shrink-0 ${
           compact ? 'px-3.5 py-2 text-xs' : 'px-4 py-2.5 text-sm'
         }`}
       >
@@ -39,7 +39,7 @@ export const PWAInstallButton: React.FC<{ compact?: boolean }> = ({ compact = fa
           compact ? 'px-3.5 py-2 text-xs' : 'px-4 py-2.5 text-sm'
         }`}
       >
-        <Smartphone className="w-4 h-4 shrink-0 text-[#2E86DE]" />
+        <Smartphone className="w-4 h-4 shrink-0 text-emerald-400" />
         <span>{isIOS ? 'Add to Home Screen' : 'Install as Phone Launcher'}</span>
       </button>
 
@@ -50,7 +50,7 @@ export const PWAInstallButton: React.FC<{ compact?: boolean }> = ({ compact = fa
           aria-modal="true"
           aria-labelledby="pwa-guide-title"
         >
-          <div className="w-full max-w-md rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#131B26] p-6 shadow-2xl">
+          <div className="w-full max-w-md rounded-2xl border border-[#18222B] bg-[#0C1115] p-6 shadow-2xl">
             <h3 id="pwa-guide-title" className="text-lg font-semibold text-slate-900 dark:text-slate-100">
               Install Kali Spark on Tecno Spark 40
             </h3>
@@ -63,7 +63,7 @@ export const PWAInstallButton: React.FC<{ compact?: boolean }> = ({ compact = fa
               <button
                 type="button"
                 onClick={() => setShowGuide(false)}
-                className="min-h-[44px] px-5 py-2 rounded-xl bg-[#2E86DE] text-white text-sm font-medium hover:bg-[#2573C2] transition-colors"
+                className="min-h-[44px] px-5 py-2 rounded-xl bg-emerald-600 text-white text-sm font-medium hover:bg-emerald-500 transition-colors"
               >
                 Got it
               </button>

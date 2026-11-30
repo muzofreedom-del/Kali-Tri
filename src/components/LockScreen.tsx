@@ -22,7 +22,7 @@ export const LockScreen: React.FC<LockScreenProps> = ({ wallpaperUrl, onUnlock }
   });
 
   return (
-    <div className="relative flex-1 flex flex-col items-center justify-between px-6 py-12 overflow-hidden bg-[#0B0F17] text-slate-100">
+    <div className="relative flex-1 flex flex-col items-center justify-between px-6 py-12 overflow-hidden bg-[#050708] text-slate-100">
       {wallpaperUrl && (
         <img
           src={wallpaperUrl}
@@ -31,7 +31,7 @@ export const LockScreen: React.FC<LockScreenProps> = ({ wallpaperUrl, onUnlock }
           className="absolute inset-0 w-full h-full object-cover opacity-55 pointer-events-none"
         />
       )}
-      <div className="absolute inset-0 bg-gradient-to-b from-[#0B0F17]/75 via-[#0B0F17]/40 to-[#0B0F17]/90 pointer-events-none" />
+      <div className="absolute inset-0 bg-gradient-to-b from-[#050708]/75 via-[#050708]/40 to-[#050708]/90 pointer-events-none" />
 
       <div className="relative z-10 flex flex-col items-center text-center mt-6">
         <div className="w-16 h-16 rounded-2xl overflow-hidden border border-slate-700/80 shadow-lg bg-[#111827] mb-6 flex items-center justify-center">
@@ -57,7 +57,7 @@ export const LockScreen: React.FC<LockScreenProps> = ({ wallpaperUrl, onUnlock }
         <button
           type="button"
           onClick={onUnlock}
-          className="w-full min-h-[48px] px-6 py-3 rounded-xl bg-[#2E86DE] hover:bg-[#2573C2] text-white font-medium text-sm flex items-center justify-center gap-2 shadow-lg transition-colors cursor-pointer"
+          className="w-full min-h-[48px] px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-medium text-sm flex items-center justify-center gap-2 shadow-lg transition-colors cursor-pointer"
         >
           <LockOpen className="w-4 h-4" />
           <span>Unlock Kali Launcher</span>

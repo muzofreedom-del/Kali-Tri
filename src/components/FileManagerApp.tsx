@@ -110,7 +110,7 @@ export const FileManagerApp: React.FC<FileManagerAppProps> = ({ fs, onUpdateFs }
   };
 
   return (
-    <div className="flex-1 flex flex-col overflow-hidden bg-slate-50/95 dark:bg-[#0B0F17]/95">
+    <div className="flex-1 flex flex-col overflow-hidden bg-[#050708]">
       <div className="px-4 sm:px-6 lg:px-8 py-4 border-b border-slate-200 dark:border-slate-800 shrink-0">
         <div className="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2 min-w-0">
@@ -119,7 +119,7 @@ export const FileManagerApp: React.FC<FileManagerAppProps> = ({ fs, onUpdateFs }
               onClick={navigateUp}
               disabled={currentPath === '/'}
               aria-label="Go to parent directory"
-              className="min-h-[44px] min-w-[44px] rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#131B26] flex items-center justify-center text-slate-700 dark:text-slate-200 disabled:opacity-40 cursor-pointer"
+              className="min-h-[44px] min-w-[44px] rounded-xl border border-slate-200 dark:border-slate-800 bg-[#0C1115] flex items-center justify-center text-slate-700 dark:text-slate-200 disabled:opacity-40 cursor-pointer"
             >
               <ArrowUp className="w-4 h-4" />
             </button>
@@ -150,9 +150,9 @@ export const FileManagerApp: React.FC<FileManagerAppProps> = ({ fs, onUpdateFs }
                 setCreateType('dir');
                 setErrorMsg('');
               }}
-              className="min-h-[44px] px-3.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#131B26] text-xs font-medium text-slate-800 dark:text-slate-100 inline-flex items-center gap-1.5 cursor-pointer"
+              className="min-h-[44px] px-3.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-[#0C1115] text-xs font-medium text-slate-800 dark:text-slate-100 inline-flex items-center gap-1.5 cursor-pointer"
             >
-              <FolderPlus className="w-4 h-4 text-[#2E86DE]" />
+              <FolderPlus className="w-4 h-4 text-emerald-400" />
               <span>New Folder</span>
             </button>
             <button
@@ -161,7 +161,7 @@ export const FileManagerApp: React.FC<FileManagerAppProps> = ({ fs, onUpdateFs }
                 setCreateType('file');
                 setErrorMsg('');
               }}
-              className="min-h-[44px] px-3.5 rounded-xl bg-[#2E86DE] hover:bg-[#2573C2] text-white text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer"
+              className="min-h-[44px] px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer"
             >
               <FilePlus className="w-4 h-4" />
               <span>New File</span>
@@ -183,11 +183,11 @@ export const FileManagerApp: React.FC<FileManagerAppProps> = ({ fs, onUpdateFs }
               value={newItemName}
               onChange={(e) => setNewItemName(e.target.value)}
               placeholder={createType === 'dir' ? 'folder-name' : 'script.sh'}
-              className="flex-1 min-w-[180px] min-h-[44px] px-3.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#131B26] font-mono text-sm text-slate-900 dark:text-white"
+              className="flex-1 min-w-[180px] min-h-[44px] px-3.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-[#0C1115] font-mono text-sm text-slate-900 dark:text-white"
             />
             <button
               type="submit"
-              className="min-h-[44px] px-4 rounded-xl bg-[#2E86DE] text-white text-xs font-medium cursor-pointer"
+              className="min-h-[44px] px-4 rounded-xl bg-emerald-600 text-white text-xs font-medium cursor-pointer"
             >
               Create
             </button>
@@ -215,7 +215,7 @@ export const FileManagerApp: React.FC<FileManagerAppProps> = ({ fs, onUpdateFs }
       <div className="flex-1 overflow-y-auto kali-scroll px-4 sm:px-6 lg:px-8 py-5">
         <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-5">
           {/* Directory Listing */}
-          <div className="lg:col-span-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#131B26] divide-y divide-slate-100 dark:divide-slate-800/80">
+          <div className="lg:col-span-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-[#0C1115] divide-y divide-slate-100 dark:divide-slate-800/80">
             {entries.length === 0 ? (
               <div className="p-8 text-center text-xs text-slate-500">Directory is empty.</div>
             ) : (
@@ -230,7 +230,7 @@ export const FileManagerApp: React.FC<FileManagerAppProps> = ({ fs, onUpdateFs }
                     className="flex-1 min-h-[44px] flex items-center gap-3 text-left min-w-0 cursor-pointer"
                   >
                     {entry.type === 'dir' ? (
-                      <Folder className="w-4 h-4 text-[#2E86DE] shrink-0" />
+                      <Folder className="w-4 h-4 text-emerald-400 shrink-0" />
                     ) : (
                       <FileText className="w-4 h-4 text-slate-400 shrink-0" />
                     )}
@@ -260,7 +260,7 @@ export const FileManagerApp: React.FC<FileManagerAppProps> = ({ fs, onUpdateFs }
           </div>
 
           {/* File Inspector / Editor */}
-          <div className="lg:col-span-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#131B26] p-4 flex flex-col gap-3">
+          <div className="lg:col-span-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-[#0C1115] p-4 flex flex-col gap-3">
             {selectedNode && selectedNode.type === 'file' ? (
               <>
                 <div className="flex items-center justify-between gap-2">
@@ -275,7 +275,7 @@ export const FileManagerApp: React.FC<FileManagerAppProps> = ({ fs, onUpdateFs }
                   <button
                     type="button"
                     onClick={handleSaveFile}
-                    className="min-h-[44px] px-4 rounded-xl bg-[#2E86DE] hover:bg-[#2573C2] text-white text-xs font-medium inline-flex items-center gap-1.5 shrink-0 cursor-pointer"
+                    className="min-h-[44px] px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-medium inline-flex items-center gap-1.5 shrink-0 cursor-pointer"
                   >
                     <Save className="w-3.5 h-3.5" />
                     <span>{savedNotice ? 'Saved' : 'Save'}</span>
@@ -290,7 +290,7 @@ export const FileManagerApp: React.FC<FileManagerAppProps> = ({ fs, onUpdateFs }
                   onChange={(e) => setDraftContent(e.target.value)}
                   rows={12}
                   spellCheck={false}
-                  className="w-full flex-1 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0B0F17] font-mono text-xs leading-relaxed text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#2E86DE]/60"
+                  className="w-full flex-1 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-[#050708] font-mono text-xs leading-relaxed text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500/60"
                 />
               </>
             ) : (

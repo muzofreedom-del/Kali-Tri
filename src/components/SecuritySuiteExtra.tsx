@@ -49,7 +49,7 @@ export const PacketSnifferTab: React.FC<{
     <div className="space-y-5">
       <form
         onSubmit={handleCapture}
-        className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#131B26] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-end gap-3"
+        className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-[#0C1115] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-end gap-3"
       >
         <div className="sm:w-44">
           <label htmlFor="sniff-iface" className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">
@@ -59,7 +59,7 @@ export const PacketSnifferTab: React.FC<{
             id="sniff-iface"
             value={iface}
             onChange={(e) => setIface(e.target.value)}
-            className="w-full min-h-[44px] px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B0F17] font-mono text-sm text-slate-900 dark:text-slate-100"
+            className="w-full min-h-[44px] px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-[#050708] font-mono text-sm text-slate-900 dark:text-slate-100"
           >
             <option value="wlan0">wlan0</option>
             <option value="wlan0mon">wlan0mon</option>
@@ -76,7 +76,7 @@ export const PacketSnifferTab: React.FC<{
             type="text"
             value={filter}
             onChange={(e) => setFilter(e.target.value)}
-            className="w-full min-h-[44px] px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B0F17] font-mono text-sm text-slate-900 dark:text-slate-100"
+            className="w-full min-h-[44px] px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-[#050708] font-mono text-sm text-slate-900 dark:text-slate-100"
           />
         </div>
         <button
@@ -89,7 +89,7 @@ export const PacketSnifferTab: React.FC<{
         </button>
         <button
           type="submit"
-          className="min-h-[44px] px-5 rounded-xl bg-[#2E86DE] hover:bg-[#2573C2] text-white text-xs font-medium inline-flex items-center justify-center gap-1.5 cursor-pointer"
+          className="min-h-[44px] px-5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-medium inline-flex items-center justify-center gap-1.5 cursor-pointer"
         >
           <Play className="w-3.5 h-3.5" />
           <span>Capture</span>
@@ -97,7 +97,7 @@ export const PacketSnifferTab: React.FC<{
       </form>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <div className="lg:col-span-7 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#131B26] overflow-hidden">
+        <div className="lg:col-span-7 rounded-2xl border border-slate-200 dark:border-slate-800 bg-[#0C1115] overflow-hidden">
           <div className="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
             <span className="text-xs font-semibold text-slate-900 dark:text-white">
               Captured Frames ({packets.length})
@@ -129,14 +129,14 @@ export const PacketSnifferTab: React.FC<{
                     onClick={() => setSelectedNo(pkt.no)}
                     className={`cursor-pointer transition-colors ${
                       selectedPacket?.no === pkt.no
-                        ? 'bg-[#2E86DE]/15'
+                        ? 'bg-emerald-600/15'
                         : 'hover:bg-slate-50 dark:hover:bg-slate-800/40'
                     }`}
                   >
                     <td className="py-2 px-3 tabular-nums">{pkt.no}</td>
                     <td className="py-2 px-3">{pkt.src}</td>
                     <td className="py-2 px-3">{pkt.dst}</td>
-                    <td className="py-2 px-3 font-semibold text-[#2E86DE]">{pkt.protocol}</td>
+                    <td className="py-2 px-3 font-semibold text-emerald-400">{pkt.protocol}</td>
                     <td className="py-2 px-3 truncate max-w-[200px]">{pkt.info}</td>
                   </tr>
                 ))}
@@ -145,7 +145,7 @@ export const PacketSnifferTab: React.FC<{
           </div>
         </div>
 
-        <div className="lg:col-span-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#131B26] p-4 space-y-3">
+        <div className="lg:col-span-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-[#0C1115] p-4 space-y-3">
           <h2 className="text-xs font-semibold text-slate-900 dark:text-white">
             Packet Layer Dissection
           </h2>
@@ -154,9 +154,9 @@ export const PacketSnifferTab: React.FC<{
               {selectedPacket.layers.map((layer) => (
                 <div
                   key={layer.name}
-                  className="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0B0F17]"
+                  className="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-[#050708]"
                 >
-                  <div className="text-xs font-semibold text-[#2E86DE]">{layer.name}</div>
+                  <div className="text-xs font-semibold text-emerald-400">{layer.name}</div>
                   <div className="mt-0.5 font-mono text-xs text-slate-700 dark:text-slate-300">
                     {layer.detail}
                   </div>
@@ -205,8 +205,8 @@ export const ExploitMsfTab: React.FC<{
           onClick={() => setSubTab('msfvenom')}
           className={`min-h-[40px] px-4 rounded-xl text-xs font-medium cursor-pointer ${
             subTab === 'msfvenom'
-              ? 'bg-[#2E86DE] text-white'
-              : 'bg-white dark:bg-[#131B26] border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300'
+              ? 'bg-emerald-600 text-white'
+              : 'bg-[#0C1115] border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300'
           }`}
         >
           MSFvenom &amp; Handler Builder
@@ -216,8 +216,8 @@ export const ExploitMsfTab: React.FC<{
           onClick={() => setSubTab('searchsploit')}
           className={`min-h-[40px] px-4 rounded-xl text-xs font-medium cursor-pointer ${
             subTab === 'searchsploit'
-              ? 'bg-[#2E86DE] text-white'
-              : 'bg-white dark:bg-[#131B26] border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300'
+              ? 'bg-emerald-600 text-white'
+              : 'bg-[#0C1115] border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300'
           }`}
         >
           SearchSploit Exploit-DB ({exploits.length})
@@ -226,7 +226,7 @@ export const ExploitMsfTab: React.FC<{
 
       {subTab === 'msfvenom' ? (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-          <div className="lg:col-span-7 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#131B26] p-4 sm:p-5 space-y-4">
+          <div className="lg:col-span-7 rounded-2xl border border-slate-200 dark:border-slate-800 bg-[#0C1115] p-4 sm:p-5 space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label htmlFor="msf-payload" className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">
@@ -236,7 +236,7 @@ export const ExploitMsfTab: React.FC<{
                   id="msf-payload"
                   value={payload}
                   onChange={(e) => setPayload(e.target.value)}
-                  className="w-full min-h-[44px] px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B0F17] font-mono text-xs text-slate-900 dark:text-slate-100"
+                  className="w-full min-h-[44px] px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-[#050708] font-mono text-xs text-slate-900 dark:text-slate-100"
                 >
                   <option value="android/meterpreter/reverse_tcp">android/meterpreter/reverse_tcp</option>
                   <option value="linux/aarch64/meterpreter/reverse_tcp">linux/aarch64/meterpreter/reverse_tcp</option>
@@ -253,7 +253,7 @@ export const ExploitMsfTab: React.FC<{
                   id="msf-format"
                   value={format}
                   onChange={(e) => setFormat(e.target.value)}
-                  className="w-full min-h-[44px] px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B0F17] font-mono text-sm text-slate-900 dark:text-slate-100"
+                  className="w-full min-h-[44px] px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-[#050708] font-mono text-sm text-slate-900 dark:text-slate-100"
                 >
                   <option value="apk">apk (Android)</option>
                   <option value="elf">elf (Linux ARM64/x64)</option>
@@ -271,7 +271,7 @@ export const ExploitMsfTab: React.FC<{
                   type="text"
                   value={lhost}
                   onChange={(e) => setLhost(e.target.value)}
-                  className="w-full min-h-[44px] px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B0F17] font-mono text-sm text-slate-900 dark:text-slate-100"
+                  className="w-full min-h-[44px] px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-[#050708] font-mono text-sm text-slate-900 dark:text-slate-100"
                 />
               </div>
               <div>
@@ -283,7 +283,7 @@ export const ExploitMsfTab: React.FC<{
                   type="text"
                   value={lport}
                   onChange={(e) => setLport(e.target.value)}
-                  className="w-full min-h-[44px] px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B0F17] font-mono text-sm text-slate-900 dark:text-slate-100"
+                  className="w-full min-h-[44px] px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-[#050708] font-mono text-sm text-slate-900 dark:text-slate-100"
                 />
               </div>
             </div>
@@ -296,18 +296,18 @@ export const ExploitMsfTab: React.FC<{
                 type="text"
                 value={outFile}
                 onChange={(e) => setOutFile(e.target.value)}
-                className="w-full min-h-[44px] px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B0F17] font-mono text-sm text-slate-900 dark:text-slate-100"
+                className="w-full min-h-[44px] px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-[#050708] font-mono text-sm text-slate-900 dark:text-slate-100"
               />
             </div>
 
-            <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-[#0B0F17] border border-slate-200 dark:border-slate-800 space-y-3">
+            <div className="p-3.5 rounded-xl bg-[#050708] border border-slate-200 dark:border-slate-800 space-y-3">
               <code className="block font-mono text-xs text-slate-800 dark:text-emerald-400 break-all">
                 {msfCmd}
               </code>
               <button
                 type="button"
                 onClick={() => onRunInTerminal(msfCmd)}
-                className="min-h-[44px] px-4 rounded-xl bg-[#2E86DE] hover:bg-[#2573C2] text-white text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer"
+                className="min-h-[44px] px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer"
               >
                 <Terminal className="w-3.5 h-3.5" />
                 <span>Execute in Zsh</span>
@@ -315,12 +315,12 @@ export const ExploitMsfTab: React.FC<{
             </div>
           </div>
 
-          <div className="lg:col-span-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#131B26] p-4 sm:p-5 flex flex-col justify-between gap-4">
+          <div className="lg:col-span-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-[#0C1115] p-4 sm:p-5 flex flex-col justify-between gap-4">
             <div>
               <h2 className="text-xs font-semibold text-slate-900 dark:text-white mb-2">
                 Multi/Handler Resource Script (handler.rc)
               </h2>
-              <pre className="p-3.5 rounded-xl bg-slate-50 dark:bg-[#0B0F17] border border-slate-200 dark:border-slate-800 font-mono text-xs text-slate-800 dark:text-sky-400 whitespace-pre-wrap">
+              <pre className="p-3.5 rounded-xl bg-[#050708] border border-slate-200 dark:border-slate-800 font-mono text-xs text-slate-800 dark:text-sky-400 whitespace-pre-wrap">
                 {handlerRc}
               </pre>
             </div>
@@ -336,7 +336,7 @@ export const ExploitMsfTab: React.FC<{
         </div>
       ) : (
         <div className="space-y-4">
-          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#131B26] p-4 flex flex-col sm:flex-row gap-3">
+          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-[#0C1115] p-4 flex flex-col sm:flex-row gap-3">
             <div className="relative flex-1">
               <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
@@ -345,14 +345,14 @@ export const ExploitMsfTab: React.FC<{
                 value={edbQuery}
                 onChange={(e) => setEdbQuery(e.target.value)}
                 placeholder="Search CVE, OpenSSH, Kernel, WordPress..."
-                className="w-full min-h-[44px] pl-10 pr-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B0F17] text-sm text-slate-900 dark:text-slate-100"
+                className="w-full min-h-[44px] pl-10 pr-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-[#050708] text-sm text-slate-900 dark:text-slate-100"
               />
             </div>
             <select
               aria-label="Filter exploit platform"
               value={edbPlatform}
               onChange={(e) => setEdbPlatform(e.target.value)}
-              className="min-h-[44px] px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B0F17] text-sm text-slate-900 dark:text-slate-100"
+              className="min-h-[44px] px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-[#050708] text-sm text-slate-900 dark:text-slate-100"
             >
               <option value="all">All Platforms</option>
               <option value="linux">Linux</option>
@@ -362,7 +362,7 @@ export const ExploitMsfTab: React.FC<{
             </select>
           </div>
 
-          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#131B26] divide-y divide-slate-100 dark:divide-slate-800">
+          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-[#0C1115] divide-y divide-slate-100 dark:divide-slate-800">
             {exploits.map((ex) => (
               <div key={ex.edbId} className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
@@ -406,7 +406,7 @@ export const ForensicsReTab: React.FC<{ fs: FsNode }> = ({ fs }) => {
 
   return (
     <div className="space-y-4">
-      <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#131B26] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-[#0C1115] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex-1">
           <label htmlFor="forensics-file" className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">
             Target Artifact from Virtual Filesystem
@@ -415,7 +415,7 @@ export const ForensicsReTab: React.FC<{ fs: FsNode }> = ({ fs }) => {
             id="forensics-file"
             value={selectedPath}
             onChange={(e) => setSelectedPath(e.target.value)}
-            className="w-full min-h-[44px] px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B0F17] font-mono text-xs text-slate-900 dark:text-slate-100"
+            className="w-full min-h-[44px] px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-[#050708] font-mono text-xs text-slate-900 dark:text-slate-100"
           >
             {sampleFiles.map((p) => (
               <option key={p} value={p}>
@@ -431,7 +431,7 @@ export const ForensicsReTab: React.FC<{ fs: FsNode }> = ({ fs }) => {
             onClick={() => setViewMode('hex')}
             className={`min-h-[44px] px-4 rounded-xl text-xs font-medium cursor-pointer ${
               viewMode === 'hex'
-                ? 'bg-[#2E86DE] text-white'
+                ? 'bg-emerald-600 text-white'
                 : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
             }`}
           >
@@ -442,7 +442,7 @@ export const ForensicsReTab: React.FC<{ fs: FsNode }> = ({ fs }) => {
             onClick={() => setViewMode('strings')}
             className={`min-h-[44px] px-4 rounded-xl text-xs font-medium cursor-pointer ${
               viewMode === 'strings'
-                ? 'bg-[#2E86DE] text-white'
+                ? 'bg-emerald-600 text-white'
                 : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
             }`}
           >
@@ -451,12 +451,12 @@ export const ForensicsReTab: React.FC<{ fs: FsNode }> = ({ fs }) => {
         </div>
       </div>
 
-      <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#131B26] p-4 sm:p-5 space-y-3">
+      <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-[#0C1115] p-4 sm:p-5 space-y-3">
         <div className="text-xs text-slate-500 dark:text-slate-400">
           Signature: <span className="font-mono text-slate-900 dark:text-white">{signature}</span> · Size:{' '}
           <span className="font-mono tabular-nums">{node?.size ?? 0} B</span>
         </div>
-        <pre className="p-4 rounded-xl bg-slate-50 dark:bg-[#0B0F17] border border-slate-200 dark:border-slate-800 font-mono text-xs leading-relaxed text-slate-800 dark:text-slate-200 overflow-x-auto kali-scroll">
+        <pre className="p-4 rounded-xl bg-[#050708] border border-slate-200 dark:border-slate-800 font-mono text-xs leading-relaxed text-slate-800 dark:text-slate-200 overflow-x-auto kali-scroll">
           {(viewMode === 'hex' ? hexLines : stringLines).join('\n')}
         </pre>
       </div>
@@ -495,18 +495,18 @@ export const NetHunterHidTab: React.FC<{
             onClick={() => handleSelectPreset(preset.id)}
             className={`w-full text-left p-4 rounded-2xl border transition-colors cursor-pointer ${
               selectedPreset === preset.id
-                ? 'border-[#2E86DE] bg-[#2E86DE]/10'
-                : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-[#131B26] hover:border-slate-400'
+                ? 'border-emerald-500 bg-emerald-600/10'
+                : 'border-slate-200 dark:border-slate-800 bg-[#0C1115] hover:border-slate-400'
             }`}
           >
             <div className="text-sm font-semibold text-slate-900 dark:text-white">{preset.name}</div>
-            <div className="text-xs text-[#2E86DE] mt-0.5">{preset.targetOs}</div>
+            <div className="text-xs text-emerald-400 mt-0.5">{preset.targetOs}</div>
             <div className="text-xs text-slate-500 dark:text-slate-400 mt-1.5">{preset.description}</div>
           </button>
         ))}
       </div>
 
-      <div className="lg:col-span-8 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#131B26] p-4 sm:p-5 space-y-4">
+      <div className="lg:col-span-8 rounded-2xl border border-slate-200 dark:border-slate-800 bg-[#0C1115] p-4 sm:p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2 text-xs">
             {validation.valid ? (
@@ -524,7 +524,7 @@ export const NetHunterHidTab: React.FC<{
           <button
             type="button"
             onClick={handleSave}
-            className="min-h-[44px] px-4 rounded-xl bg-[#2E86DE] hover:bg-[#2573C2] text-white text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer"
+            className="min-h-[44px] px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer"
           >
             <Save className="w-3.5 h-3.5" />
             <span>{savedNotice ? 'Saved to ~/scripts' : 'Save DuckyScript'}</span>
@@ -540,7 +540,7 @@ export const NetHunterHidTab: React.FC<{
           onChange={(e) => setScriptText(e.target.value)}
           rows={10}
           spellCheck={false}
-          className="w-full p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0B0F17] font-mono text-xs leading-relaxed text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#2E86DE]/60"
+          className="w-full p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-[#050708] font-mono text-xs leading-relaxed text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500/60"
         />
       </div>
     </div>

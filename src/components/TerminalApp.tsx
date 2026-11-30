@@ -193,9 +193,9 @@ export const TerminalApp: React.FC<TerminalAppProps> = ({
   const toneClass = (tone?: ShellLine['tone']) => {
     switch (tone) {
       case 'accent':
-        return 'text-sky-400';
-      case 'success':
         return 'text-emerald-400';
+      case 'success':
+        return 'text-emerald-300';
       case 'warning':
         return 'text-amber-400';
       case 'error':
@@ -208,9 +208,9 @@ export const TerminalApp: React.FC<TerminalAppProps> = ({
   };
 
   return (
-    <div className="flex-1 flex flex-col overflow-hidden bg-[#090D14] text-slate-100">
+    <div className="flex-1 flex flex-col overflow-hidden bg-[#050708] text-slate-100">
       {/* Terminal Tab Bar */}
-      <div className="px-3 sm:px-5 py-1.5 border-b border-slate-800/90 bg-[#0F1520] flex items-center justify-between gap-2 shrink-0">
+      <div className="px-3 sm:px-5 py-1.5 border-b border-[#18222B] bg-[#0C1115] flex items-center justify-between gap-2 shrink-0">
         <div className="flex items-center gap-1.5 overflow-x-auto kali-scroll" role="tablist" aria-label="Terminal sessions">
           {sessions.map((s) => {
             const active = s.id === activeTabId;
@@ -219,7 +219,7 @@ export const TerminalApp: React.FC<TerminalAppProps> = ({
                 key={s.id}
                 className={`flex items-center rounded-lg border text-xs font-mono ${
                   active
-                    ? 'bg-[#161F2E] border-slate-700 text-white'
+                    ? 'bg-[#121A20] border-emerald-500/40 text-emerald-300'
                     : 'bg-transparent border-transparent text-slate-400 hover:text-slate-200'
                 }`}
               >
@@ -249,7 +249,7 @@ export const TerminalApp: React.FC<TerminalAppProps> = ({
             type="button"
             onClick={addTab}
             aria-label="New terminal tab"
-            className="min-h-[38px] min-w-[38px] rounded-lg flex items-center justify-center text-slate-400 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer"
+            className="min-h-[38px] min-w-[38px] rounded-lg flex items-center justify-center text-slate-400 hover:text-emerald-400 hover:bg-[#141C23] transition-colors cursor-pointer"
           >
             <Plus className="w-4 h-4" />
           </button>
@@ -259,7 +259,7 @@ export const TerminalApp: React.FC<TerminalAppProps> = ({
           type="button"
           onClick={() => runCommandString('clear')}
           aria-label="Clear terminal output"
-          className="min-h-[38px] px-2.5 rounded-lg text-xs text-slate-400 hover:text-white hover:bg-slate-800 inline-flex items-center gap-1.5 shrink-0 cursor-pointer"
+          className="min-h-[38px] px-2.5 rounded-lg text-xs text-slate-400 hover:text-white hover:bg-[#141C23] inline-flex items-center gap-1.5 shrink-0 cursor-pointer"
         >
           <Trash2 className="w-3.5 h-3.5" />
           <span className="hidden sm:inline">Clear</span>
@@ -290,8 +290,8 @@ export const TerminalApp: React.FC<TerminalAppProps> = ({
       </div>
 
       {/* Quick-Key Mobile Toolbar + Command Input */}
-      <div className="border-t border-slate-800/90 bg-[#0F1520] shrink-0">
-        <div className="px-3 py-1.5 border-b border-slate-800/60 flex items-center gap-1.5 overflow-x-auto kali-scroll">
+      <div className="border-t border-[#18222B] bg-[#0C1115] shrink-0">
+        <div className="px-3 py-1.5 border-b border-[#18222B] flex items-center gap-1.5 overflow-x-auto kali-scroll">
           {[
             { label: 'TAB', action: handleTabComplete },
             { label: '↑', action: () => handleHistoryNav('up') },
@@ -308,7 +308,7 @@ export const TerminalApp: React.FC<TerminalAppProps> = ({
               key={btn.label}
               type="button"
               onClick={btn.action}
-              className="min-h-[38px] px-3 rounded-lg bg-[#161F2E] hover:bg-slate-800 border border-slate-700/70 text-xs font-mono text-slate-200 whitespace-nowrap shrink-0 cursor-pointer"
+              className="min-h-[38px] px-3 rounded-lg bg-[#121A20] hover:bg-[#19242C] border border-[#23313D] text-xs font-mono text-slate-200 whitespace-nowrap shrink-0 cursor-pointer"
             >
               {btn.label}
             </button>
@@ -316,7 +316,7 @@ export const TerminalApp: React.FC<TerminalAppProps> = ({
         </div>
 
         <form onSubmit={handleSubmit} className="px-3 sm:px-5 py-2.5 flex items-center gap-2">
-          <label htmlFor="kali-shell-input" className="font-mono text-xs sm:text-sm text-[#2E86DE] font-semibold shrink-0">
+          <label htmlFor="kali-shell-input" className="font-mono text-xs sm:text-sm text-emerald-400 font-semibold shrink-0">
             {promptLabel}
           </label>
           <input
@@ -336,7 +336,7 @@ export const TerminalApp: React.FC<TerminalAppProps> = ({
           <button
             type="submit"
             aria-label="Execute command"
-            className="min-h-[40px] min-w-[44px] px-3 rounded-xl bg-[#2E86DE] hover:bg-[#2573C2] text-white flex items-center justify-center shrink-0 cursor-pointer"
+            className="min-h-[40px] min-w-[44px] px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white flex items-center justify-center shrink-0 cursor-pointer"
           >
             <CornerDownLeft className="w-4 h-4" />
           </button>

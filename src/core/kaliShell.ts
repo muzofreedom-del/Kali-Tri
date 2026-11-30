@@ -314,6 +314,13 @@ function executeSingleCommand(baseState: ShellState, trimmed: string): CommandRe
         msfconsole: 'exploit',
         forensics: 'forensics',
         binwalk: 'forensics',
+        malware: 'malware',
+        yara: 'malware',
+        clamav: 'malware',
+        android: 'android',
+        adb: 'android',
+        jadx: 'malware',
+        apktool: 'android',
         hid: 'hid',
         ducky: 'hid',
         system: 'system',
@@ -330,7 +337,7 @@ function executeSingleCommand(baseState: ShellState, trimmed: string): CommandRe
           nextState: baseState,
           lines: mkLines([
             {
-              text: 'Usage: open <nmap|web|sniffer|exploit|crypto|wireless|hydra|forensics|hid|system|files|settings>',
+              text: 'Usage: open <nmap|web|sniffer|exploit|crypto|wireless|hydra|forensics|malware|android|hid|system|files|settings>',
               tone: 'muted',
             },
           ]),
@@ -1103,17 +1110,34 @@ function executeSingleCommand(baseState: ShellState, trimmed: string): CommandRe
     case 'ffuf':
     case 'hydra':
     case 'aircrack-ng':
+    case 'zaproxy':
+    case 'yara':
+    case 'clamscan':
+    case 'jadx':
+    case 'adb':
+    case 'apktool': {
+      const tipTarget =
+        cmd === 'hydra'
+          ? 'hydra'
+          : cmd === 'aircrack-ng'
+          ? 'wireless'
+          : cmd === 'yara' || cmd === 'clamscan' || cmd === 'jadx'
+          ? 'malware'
+          : cmd === 'adb' || cmd === 'apktool'
+          ? 'android'
+          : 'web';
       return {
         nextState: baseState,
         lines: mkLines([
-          { text: `[*] Executing ${cmd} ${args.join(' ')}`, tone: 'accent' },
-          `[*] Target profile validated on Kali NetHunter ARM64`,
+          { text: `[*] Profile queued: ${cmd} ${args.join(' ')}`.trim(), tone: 'accent' },
+          `[*] Sandbox note: Live host execution runs inside Termux or NetHunter on device.`,
           {
-            text: `Tip: Run 'open ${cmd === 'hydra' ? 'hydra' : cmd === 'aircrack-ng' ? 'wireless' : 'web'}' to launch the interactive ${cmd} GUI workbench.`,
+            text: `Tip: Run 'open ${tipTarget}' for the interactive ${cmd} workbench & compatibility guide.`,
             tone: 'muted',
           },
         ]),
       };
+    }
 
     default:
       return {

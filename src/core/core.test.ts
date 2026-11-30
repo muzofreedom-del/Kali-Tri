@@ -1,6 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { filterTools, getCategoryCounts, KALI_TOOLS } from './kaliCatalog';
+import {
+  evaluateToolAvailability,
+  filterTools,
+  filterToolsByDomain,
+  getCategoryCounts,
+  getDomainCounts,
+  KALI_TOOLS,
+} from './kaliCatalog';
 import {
   createInitialFs,
   getNodeAtPath,
@@ -30,20 +37,94 @@ import {
   toHexDump,
   validateDuckyScript,
 } from './kaliSystem';
+import {
+  createInitialEnvironmentStatus,
+  validateCompanionUrl,
+} from './androidEnvironment';
+import {
+  analyzeAndroidPermissions,
+  assessCommandSafety,
+  buildKexLaunchCommand,
+  LEARNING_MODULES,
+  runStaticYaraScan,
+} from './workstationTools';
 
-test('kaliCatalog includes full 40+ Kali toolset across all 12 categories', () => {
-  assert.ok(KALI_TOOLS.length >= 40);
+test('kaliCatalog includes 45+ tools across all 7 workstation domains with real metadata', () => {
+  assert.ok(KALI_TOOLS.length >= 45);
   const all = filterTools(KALI_TOOLS, '', 'All');
   assert.equal(all.length, KALI_TOOLS.length);
 
-  const forensics = filterTools(KALI_TOOLS, '', 'Forensics');
-  assert.ok(forensics.length >= 3);
+  const malware = filterToolsByDomain(KALI_TOOLS, '', 'Malware');
+  assert.ok(malware.some((t) => t.binary === 'yara'));
+  assert.ok(malware.some((t) => t.binary === 'clamscan'));
+  assert.ok(malware.some((t) => t.binary === 'jadx'));
 
-  const exploit = filterTools(KALI_TOOLS, 'msf', 'Exploitation Tools');
-  assert.ok(exploit.length >= 2);
+  const android = filterToolsByDomain(KALI_TOOLS, '', 'Android');
+  assert.ok(android.some((t) => t.binary === 'adb'));
+  assert.ok(android.some((t) => t.binary === 'apktool'));
 
   const counts = getCategoryCounts(KALI_TOOLS);
   assert.equal(counts.All, KALI_TOOLS.length);
+
+  const domainCounts = getDomainCounts(KALI_TOOLS);
+  assert.ok(domainCounts.Network >= 8);
+  assert.ok(domainCounts.Web >= 5);
+  assert.ok(domainCounts.Wireless >= 5);
+  assert.ok(domainCounts.Password >= 4);
+  assert.ok(domainCounts.Forensics >= 3);
+  assert.ok(domainCounts.Malware >= 5);
+  assert.ok(domainCounts.Android >= 4);
+});
+
+test('androidEnvironment refuses fake statuses in browser mode and validates loopback URLs', () => {
+  const env = createInitialEnvironmentStatus();
+  assert.equal(env.runtimeMode, 'browser-pwa');
+  assert.equal(env.rootStatus, 'unverified-browser');
+  assert.equal(env.kexServer.state, 'unverified');
+  assert.equal(env.packages.termux, 'unverified');
+  assert.equal(env.packages.nethunter, 'unverified');
+
+  const yaraTool = KALI_TOOLS.find((t) => t.id === 'yara')!;
+  assert.equal(evaluateToolAvailability(yaraTool, env).status, 'Built-in Ready');
+
+  const nmapTool = KALI_TOOLS.find((t) => t.id === 'nmap')!;
+  assert.equal(evaluateToolAvailability(nmapTool, env).status, 'Unverified (Web Preview)');
+
+  assert.equal(validateCompanionUrl('http://127.0.0.1:8742').ok, true);
+  assert.equal(validateCompanionUrl('https://evil.example.com/exec').ok, false);
+});
+
+test('workstationTools perform YARA static triage, Android permission auditing, KeX builds, and command safety checks', () => {
+  const yaraRes = runStaticYaraScan(
+    'Dropper.smali',
+    'DexClassLoader loader = new DexClassLoader(); Runtime.getRuntime().exec("/system/bin/sh"); http://198.51.100.5/c2'
+  );
+  assert.equal(yaraRes.riskVerdict, 'High-Risk Indicators');
+  assert.ok(yaraRes.findings.some((f) => f.ruleName === 'Android_Dynamic_Dex_Load'));
+  assert.ok(yaraRes.findings.some((f) => f.ruleName === 'Android_Runtime_Shell_Exec'));
+
+  const permAudit = analyzeAndroidPermissions(
+    '<uses-permission android:name="android.permission.READ_SMS" /><uses-permission android:name="android.permission.INTERNET" /><uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" /><uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />'
+  );
+  assert.equal(permAudit.totalPermissions, 4);
+  assert.ok(permAudit.criticalCount >= 2);
+  assert.ok(permAudit.toxicCombos.length >= 2);
+
+  const kexCmd = buildKexLaunchCommand({
+    mode: 'rootless-vnc',
+    geometry: '1600x720',
+    dpi: 120,
+    localhostOnly: true,
+  });
+  assert.equal(kexCmd, 'vncserver :1 -geometry 1600x720 -dpi 120 -depth 24 -localhost yes');
+
+  assert.equal(assessCommandSafety('uname -a; rm -rf /', 'termux').allowed, false);
+  assert.equal(assessCommandSafety('rm -rf ~/loot', 'kali').allowed, false);
+  assert.equal(assessCommandSafety('pkg install nmap', 'termux').requiresConfirmation, true);
+  assert.equal(assessCommandSafety('uname -a', 'kali').riskLabel, 'Safe Read-Only');
+
+  const domainsCovered = new Set(LEARNING_MODULES.map((m) => m.domain));
+  assert.equal(domainsCovered.size, 7);
 });
 
 test('virtualFs resolves relative paths, creates directories, writes and removes files', () => {

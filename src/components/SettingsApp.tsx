@@ -46,7 +46,7 @@ export const SettingsApp: React.FC<SettingsAppProps> = ({
   onResetDefaults,
 }) => {
   return (
-    <div className="flex-1 overflow-y-auto kali-scroll bg-slate-50/95 dark:bg-[#0B0F17]/95 px-4 sm:px-6 lg:px-8 py-6">
+    <div className="flex-1 overflow-y-auto kali-scroll bg-[#050708] px-4 sm:px-6 lg:px-8 py-6">
       <div className="max-w-4xl mx-auto space-y-6">
         <div>
           <h1 className="text-xl font-semibold text-slate-900 dark:text-white">
@@ -58,11 +58,11 @@ export const SettingsApp: React.FC<SettingsAppProps> = ({
         </div>
 
         {/* Tecno Spark 40 Install & Hardware Card */}
-        <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#131B26] p-5 space-y-4">
+        <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-[#0C1115] p-5 space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-start gap-3.5">
-              <div className="w-11 h-11 rounded-xl bg-[#2E86DE]/15 border border-[#2E86DE]/25 flex items-center justify-center shrink-0">
-                <Smartphone className="w-5 h-5 text-[#2E86DE]" />
+              <div className="w-11 h-11 rounded-xl bg-emerald-500/15 border border-emerald-500/25 flex items-center justify-center shrink-0">
+                <Smartphone className="w-5 h-5 text-emerald-500" />
               </div>
               <div>
                 <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
@@ -95,7 +95,7 @@ export const SettingsApp: React.FC<SettingsAppProps> = ({
                 <button
                   type="button"
                   onClick={onToggleChroot}
-                  className="inline-flex items-center gap-1.5 font-mono text-xs font-medium text-[#2E86DE] hover:underline cursor-pointer"
+                  className="inline-flex items-center gap-1.5 font-mono text-xs font-medium text-emerald-500 hover:underline cursor-pointer"
                 >
                   <HardDrive className="w-3.5 h-3.5" />
                   <span>{chrootMounted ? 'Mounted (Tap to Unmount)' : 'Unmounted (Tap to Mount)'}</span>
@@ -106,7 +106,7 @@ export const SettingsApp: React.FC<SettingsAppProps> = ({
         </section>
 
         {/* Wallpaper Picker */}
-        <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#131B26] p-5 space-y-4">
+        <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-[#0C1115] p-5 space-y-4">
           <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
             Launcher Wallpaper
           </h2>
@@ -120,7 +120,7 @@ export const SettingsApp: React.FC<SettingsAppProps> = ({
                   onClick={() => onChangeWallpaper(wp.id)}
                   className={`rounded-xl border p-2 text-left transition-all cursor-pointer ${
                     active
-                      ? 'border-[#2E86DE] ring-2 ring-[#2E86DE]/30'
+                      ? 'border-emerald-500 ring-2 ring-emerald-500/30'
                       : 'border-slate-200 dark:border-slate-800 hover:border-slate-400'
                   }`}
                 >
@@ -146,7 +146,7 @@ export const SettingsApp: React.FC<SettingsAppProps> = ({
         </section>
 
         {/* Theme & Grid Density */}
-        <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#131B26] p-5 divide-y divide-slate-100 dark:divide-slate-800">
+        <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-[#0C1115] p-5 divide-y divide-slate-100 dark:divide-slate-800">
           <div className="pb-4 flex items-center justify-between gap-4">
             <div>
               <div className="text-sm font-semibold text-slate-900 dark:text-white">
@@ -163,7 +163,7 @@ export const SettingsApp: React.FC<SettingsAppProps> = ({
             >
               {theme === 'dark' ? (
                 <>
-                  <Moon className="w-4 h-4 text-[#2E86DE]" />
+                  <Moon className="w-4 h-4 text-emerald-500" />
                   <span>Kali Dark</span>
                 </>
               ) : (
@@ -192,7 +192,7 @@ export const SettingsApp: React.FC<SettingsAppProps> = ({
                   onClick={() => onChangeGridColumns(cols)}
                   className={`min-h-[44px] px-3.5 rounded-xl text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer ${
                     gridColumns === cols
-                      ? 'bg-[#2E86DE] text-white'
+                      ? 'bg-emerald-500 text-white'
                       : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
                   }`}
                 >

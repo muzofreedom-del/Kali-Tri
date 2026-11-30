@@ -1,31 +1,66 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { Home, Terminal, LayoutGrid, Radar, FolderOpen, Settings, Cpu } from 'lucide-react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  LayoutDashboard,
+  Shield,
+  Terminal,
+  Monitor,
+  BookOpen,
+  FolderOpen,
+  Settings,
+  Cpu,
+  Smartphone,
+  ShieldAlert,
+} from 'lucide-react';
 import { KALI_TOOLS, KaliTool, RunnerTarget } from './core/kaliCatalog';
 import { createInitialFs, FsNode, writeFileNode } from './core/virtualFs';
 import { createInitialServices, setServiceState } from './core/kaliSystem';
 import { ShellState } from './core/kaliShell';
+import {
+  checkKexVncStatus,
+  collectEnvironmentStatus,
+  createInitialEnvironmentStatus,
+  EnvironmentStatus,
+} from './core/androidEnvironment';
+import { ToolboxDomain } from './core/workstationTools';
 import { StatusBar } from './components/StatusBar';
-import { HomeLauncher } from './components/HomeLauncher';
-import { AppDrawer } from './components/AppDrawer';
-import { TerminalApp } from './components/TerminalApp';
+import { DashboardView } from './components/DashboardView';
+import { ToolboxMode, ToolboxView } from './components/ToolboxView';
+import { CommandCentreView, CommandProfile } from './components/CommandCentreView';
+import { PlatformHubsView } from './components/PlatformHubsView';
+import { KexDesktopView } from './components/KexDesktopView';
+import { LearningCentreView } from './components/LearningCentreView';
 import { ToolWorkbench, WorkbenchTab } from './components/ToolWorkbench';
 import { FileManagerApp } from './components/FileManagerApp';
 import { SettingsApp, WallpaperId } from './components/SettingsApp';
 import { SystemMonitorApp } from './components/SystemMonitorApp';
 import { LockScreen } from './components/LockScreen';
 
-type LauncherView = 'home' | 'drawer' | 'terminal' | 'tools' | 'system' | 'files' | 'settings' | 'lock';
+type LauncherView =
+  | 'dashboard'
+  | 'toolbox'
+  | 'command'
+  | 'kex'
+  | 'learn'
+  | 'nethunter'
+  | 'termux'
+  | 'system'
+  | 'files'
+  | 'settings'
+  | 'lock';
 
-const STORAGE_KEY = 'kali_spark_40_prefs_v1';
+const STORAGE_KEY = 'kali_spark_workstation_prefs_v2';
 
 interface StoredPrefs {
   pinnedIds: string[];
+  recentToolIds: string[];
+  completedLabIds: string[];
   wallpaper: WallpaperId;
   theme: 'dark' | 'light';
   gridColumns: 4 | 5;
 }
 
 const DEFAULT_PINNED_IDS = KALI_TOOLS.filter((t) => t.pinnedByDefault).map((t) => t.id);
+const DEFAULT_RECENT_IDS = ['nmap-scanner', 'yara-scanner', 'adb-wireless', 'zsh-terminal'];
 
 function loadPrefs(): StoredPrefs {
   try {
@@ -33,6 +68,8 @@ function loadPrefs(): StoredPrefs {
     if (!raw) {
       return {
         pinnedIds: DEFAULT_PINNED_IDS,
+        recentToolIds: DEFAULT_RECENT_IDS,
+        completedLabIds: [],
         wallpaper: 'dragon',
         theme: 'dark',
         gridColumns: 4,
@@ -40,16 +77,24 @@ function loadPrefs(): StoredPrefs {
     }
     const parsed = JSON.parse(raw) as Partial<StoredPrefs>;
     return {
-      pinnedIds: Array.isArray(parsed.pinnedIds) && parsed.pinnedIds.length > 0
-        ? parsed.pinnedIds
-        : DEFAULT_PINNED_IDS,
-      wallpaper: parsed.wallpaper === 'topo' || parsed.wallpaper === 'obsidian' ? parsed.wallpaper : 'dragon',
+      pinnedIds:
+        Array.isArray(parsed.pinnedIds) && parsed.pinnedIds.length > 0
+          ? parsed.pinnedIds
+          : DEFAULT_PINNED_IDS,
+      recentToolIds: Array.isArray(parsed.recentToolIds)
+        ? parsed.recentToolIds
+        : DEFAULT_RECENT_IDS,
+      completedLabIds: Array.isArray(parsed.completedLabIds) ? parsed.completedLabIds : [],
+      wallpaper:
+        parsed.wallpaper === 'topo' || parsed.wallpaper === 'obsidian' ? parsed.wallpaper : 'dragon',
       theme: parsed.theme === 'light' ? 'light' : 'dark',
       gridColumns: parsed.gridColumns === 5 ? 5 : 4,
     };
   } catch {
     return {
       pinnedIds: DEFAULT_PINNED_IDS,
+      recentToolIds: DEFAULT_RECENT_IDS,
+      completedLabIds: [],
       wallpaper: 'dragon',
       theme: 'dark',
       gridColumns: 4,
@@ -59,16 +104,23 @@ function loadPrefs(): StoredPrefs {
 
 export default function App() {
   const [prefs, setPrefs] = useState<StoredPrefs>(() => loadPrefs());
-  const [view, setView] = useState<LauncherView>('home');
+  const [view, setView] = useState<LauncherView>('dashboard');
+  const [toolboxMode, setToolboxMode] = useState<ToolboxMode>('catalog');
+  const [toolboxDomain, setToolboxDomain] = useState<'All' | ToolboxDomain>('All');
   const [workbenchTab, setWorkbenchTab] = useState<WorkbenchTab>('nmap');
+  const [commandProfile, setCommandProfile] = useState<CommandProfile>('kali');
   const [chrootMounted, setChrootMounted] = useState(true);
   const [pendingTerminalCmd, setPendingTerminalCmd] = useState<string | null>(null);
+  const [env, setEnv] = useState<EnvironmentStatus>(() => createInitialEnvironmentStatus());
+  // Kept in memory only (never written to localStorage)
+  const [companionToken, setCompanionToken] = useState('');
+
   const [shellState, setShellState] = useState<ShellState>(() => ({
     cwd: '/home/kali',
     user: 'kali',
     hostname: 'kali-spark40',
     fs: createInitialFs(),
-    history: ['neofetch', 'nmap -sV 192.168.1.1'],
+    history: ['neofetch', 'nmap -sV 192.168.1.1', 'yara --version'],
     monitorMode: false,
     wlanMac: '02:7c:4a:91:e8:30',
     services: createInitialServices(),
@@ -76,12 +128,8 @@ export default function App() {
   }));
 
   useEffect(() => {
-    const rootEl = document.documentElement;
-    if (prefs.theme === 'dark') {
-      rootEl.classList.add('dark');
-    } else {
-      rootEl.classList.remove('dark');
-    }
+    // Always maintain dark class for high-contrast black & emerald workstation readability
+    document.documentElement.classList.add('dark');
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(prefs));
     } catch {
@@ -89,10 +137,19 @@ export default function App() {
     }
   }, [prefs]);
 
+  const refreshEnvironment = useCallback(async () => {
+    const next = await collectEnvironmentStatus(env.companion);
+    setEnv(next);
+  }, [env.companion]);
+
+  useEffect(() => {
+    void refreshEnvironment();
+  }, []);
+
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     if (params.get('autostart') === '1') {
-      setView('home');
+      setView('dashboard');
     }
   }, []);
 
@@ -108,32 +165,78 @@ export default function App() {
       ? '/src/assets/images/kali_wallpaper_topo_1796032646144.jpg'
       : null;
 
-  const navigateRunnerTarget = (target: RunnerTarget | 'drawer') => {
-    if (target === 'drawer') {
-      setView('drawer');
-    } else if (target === 'terminal') {
-      setView('terminal');
-    } else if (target === 'files') {
-      setView('files');
-    } else if (target === 'system') {
-      setView('system');
-    } else if (target === 'settings') {
-      setView('settings');
-    } else {
-      setWorkbenchTab(target);
-      setView('tools');
+  const recordRecentTool = (toolId: string) => {
+    setPrefs((prev) => ({
+      ...prev,
+      recentToolIds: [toolId, ...prev.recentToolIds.filter((id) => id !== toolId)].slice(0, 6),
+    }));
+  };
+
+  const navigateTarget = (
+    target:
+      | 'dashboard'
+      | 'toolbox'
+      | 'command'
+      | 'kex'
+      | 'learn'
+      | 'nethunter'
+      | 'termux'
+      | 'files'
+      | 'system'
+      | 'settings'
+      | RunnerTarget
+  ) => {
+    if (
+      target === 'dashboard' ||
+      target === 'toolbox' ||
+      target === 'command' ||
+      target === 'kex' ||
+      target === 'learn' ||
+      target === 'nethunter' ||
+      target === 'termux' ||
+      target === 'files' ||
+      target === 'system' ||
+      target === 'settings'
+    ) {
+      setView(target);
+      return;
     }
+    if (target === 'terminal') {
+      setCommandProfile('kali');
+      setView('command');
+      return;
+    }
+    setWorkbenchTab(target);
+    setToolboxMode('labs');
+    setView('toolbox');
   };
 
   const handleLaunchTool = (tool: KaliTool) => {
+    recordRecentTool(tool.id);
     if (tool.runner === 'terminal') {
+      if (tool.id === 'termux-api') {
+        setCommandProfile('termux');
+        setView('command');
+        return;
+      }
       if (tool.id !== 'zsh-terminal') {
         setPendingTerminalCmd(tool.defaultCommand);
       }
-      setView('terminal');
+      setCommandProfile('kali');
+      setView('command');
+    } else if (tool.runner === 'files' || tool.runner === 'system' || tool.runner === 'settings') {
+      setView(tool.runner);
     } else {
-      navigateRunnerTarget(tool.runner);
+      setWorkbenchTab(tool.runner);
+      setToolboxMode('labs');
+      setView('toolbox');
     }
+  };
+
+  const handleSelectCategory = (domain: ToolboxDomain) => {
+    setToolboxDomain(domain);
+    setToolboxMode('catalog');
+    setView('toolbox');
   };
 
   const handleTogglePin = (toolId: string) => {
@@ -150,7 +253,34 @@ export default function App() {
 
   const handleRunInTerminal = (command: string) => {
     setPendingTerminalCmd(command);
-    setView('terminal');
+    setCommandProfile('kali');
+    setView('command');
+  };
+
+  const handleSendToCommand = (profile: CommandProfile, cmd: string) => {
+    if (profile === 'kali') {
+      setPendingTerminalCmd(cmd);
+    }
+    setCommandProfile(profile);
+    setView('command');
+  };
+
+  const handleProbeKex = (port: number) => {
+    const kexStatus = checkKexVncStatus(port);
+    setEnv((prev) => ({
+      ...prev,
+      kexServer: kexStatus,
+      checkedAtIso: new Date().toISOString(),
+    }));
+  };
+
+  const handleCompleteLab = (moduleId: string) => {
+    setPrefs((prev) => ({
+      ...prev,
+      completedLabIds: prev.completedLabIds.includes(moduleId)
+        ? prev.completedLabIds
+        : [...prev.completedLabIds, moduleId],
+    }));
   };
 
   const handleUpdateFs = (nextFs: FsNode) => {
@@ -188,6 +318,8 @@ export default function App() {
   const handleResetDefaults = () => {
     setPrefs({
       pinnedIds: DEFAULT_PINNED_IDS,
+      recentToolIds: DEFAULT_RECENT_IDS,
+      completedLabIds: [],
       wallpaper: 'dragon',
       theme: 'dark',
       gridColumns: 4,
@@ -198,7 +330,7 @@ export default function App() {
       user: 'kali',
       hostname: 'kali-spark40',
       fs: createInitialFs(),
-      history: ['neofetch'],
+      history: ['neofetch', 'nmap -sV 192.168.1.1'],
       monitorMode: false,
       wlanMac: '02:7c:4a:91:e8:30',
       services: createInitialServices(),
@@ -206,52 +338,50 @@ export default function App() {
     });
   };
 
-  const navItems: Array<{ id: Exclude<LauncherView, 'lock'>; label: string; icon: React.ReactNode }> = [
-    { id: 'home', label: 'Home', icon: <Home className="w-5 h-5" /> },
-    { id: 'drawer', label: 'Apps', icon: <LayoutGrid className="w-5 h-5" /> },
-    { id: 'terminal', label: 'Terminal', icon: <Terminal className="w-5 h-5" /> },
-    { id: 'tools', label: 'Toolkit', icon: <Radar className="w-5 h-5" /> },
-    { id: 'files', label: 'Files', icon: <FolderOpen className="w-5 h-5" /> },
+  const primaryNav: Array<{ id: Exclude<LauncherView, 'lock'>; label: string; icon: React.ReactNode }> = [
+    { id: 'dashboard', label: 'Dashboard', icon: <LayoutDashboard className="w-5 h-5" /> },
+    { id: 'toolbox', label: 'Toolbox', icon: <Shield className="w-5 h-5" /> },
+    { id: 'command', label: 'Command', icon: <Terminal className="w-5 h-5" /> },
+    { id: 'kex', label: 'KeX', icon: <Monitor className="w-5 h-5" /> },
+    { id: 'learn', label: 'Learn', icon: <BookOpen className="w-5 h-5" /> },
+  ];
+
+  const secondaryRail: Array<{ id: Exclude<LauncherView, 'lock'>; label: string; icon: React.ReactNode }> = [
+    { id: 'nethunter', label: 'NetHunter', icon: <ShieldAlert className="w-4 h-4" /> },
+    { id: 'termux', label: 'Termux', icon: <Smartphone className="w-4 h-4" /> },
+    { id: 'files', label: 'Files', icon: <FolderOpen className="w-4 h-4" /> },
+    { id: 'system', label: 'System', icon: <Cpu className="w-4 h-4" /> },
+    { id: 'settings', label: 'Settings', icon: <Settings className="w-4 h-4" /> },
   ];
 
   return (
     <div
-      className="relative h-dvh w-full flex flex-col overflow-hidden bg-slate-100 dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100"
+      className="relative h-dvh w-full flex flex-col overflow-hidden bg-[#050708] text-slate-100"
       data-active-view={view}
     >
-      {/* Wallpaper Backdrop Layer (Home & Lock) */}
-      {view === 'home' && wallpaperUrl && (
-        <div className="absolute inset-0 pointer-events-none z-0">
-          <img
-            src={wallpaperUrl}
-            alt=""
-            referrerPolicy="no-referrer"
-            className="w-full h-full object-cover opacity-35 dark:opacity-55"
-          />
-          <div className="absolute inset-0 bg-gradient-to-b from-slate-100/70 via-slate-100/50 to-slate-100/90 dark:from-[#0B0F17]/65 dark:via-[#0B0F17]/40 dark:to-[#0B0F17]/90" />
-        </div>
-      )}
-
-      {/* Top Compact Device Status Bar */}
+      {/* Top Compact Device Telemetry Bar */}
       <div className="relative z-20">
-        <StatusBar monitorMode={shellState.monitorMode} chrootMounted={chrootMounted} />
+        <StatusBar
+          env={env}
+          monitorMode={shellState.monitorMode}
+        />
       </div>
 
       {view === 'lock' ? (
-        <LockScreen wallpaperUrl={wallpaperUrl} onUnlock={() => setView('home')} />
+        <LockScreen wallpaperUrl={wallpaperUrl} onUnlock={() => setView('dashboard')} />
       ) : (
         <div className="relative z-10 flex-1 flex flex-col lg:flex-row overflow-hidden">
           {/* Desktop Left Workspace Rail */}
           <aside
             aria-label="Workspace navigation"
-            className="hidden lg:flex w-20 flex-col items-center justify-between py-5 border-r border-slate-200/80 dark:border-slate-800/90 bg-white/85 dark:bg-[#0F1520]/90 backdrop-blur-md shrink-0"
+            className="hidden lg:flex w-20 flex-col items-center justify-between py-4 border-r border-[#18222B] bg-[#0C1115] shrink-0 overflow-y-auto kali-scroll"
           >
-            <div className="flex flex-col items-center gap-3 w-full px-2">
+            <div className="flex flex-col items-center gap-2 w-full px-2">
               <button
                 type="button"
-                onClick={() => setView('home')}
-                aria-label="Kali Spark Home"
-                className="w-11 h-11 rounded-xl overflow-hidden border border-slate-300 dark:border-slate-700 mb-2 cursor-pointer"
+                onClick={() => setView('dashboard')}
+                aria-label="Kali Spark Workstation Home"
+                className="w-11 h-11 rounded-xl overflow-hidden border border-emerald-500/40 mb-1 cursor-pointer shrink-0"
               >
                 <img
                   src="/src/assets/images/kali_avatar_dragon_1796032645600.jpg"
@@ -261,7 +391,7 @@ export default function App() {
                 />
               </button>
 
-              {navItems.map((item) => {
+              {primaryNav.map((item) => {
                 const active = view === item.id;
                 return (
                   <button
@@ -269,10 +399,10 @@ export default function App() {
                     type="button"
                     onClick={() => setView(item.id)}
                     aria-current={active ? 'page' : undefined}
-                    className={`w-full min-h-[52px] rounded-xl flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors cursor-pointer ${
+                    className={`w-full min-h-[48px] rounded-xl flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors cursor-pointer ${
                       active
-                        ? 'bg-[#2E86DE] text-white'
-                        : 'text-slate-600 dark:text-slate-400 hover:bg-slate-200/70 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'
+                        ? 'bg-emerald-600 text-white'
+                        : 'text-slate-400 hover:bg-[#141C23] hover:text-white'
                     }`}
                   >
                     {item.icon}
@@ -282,86 +412,120 @@ export default function App() {
               })}
             </div>
 
-            <div className="w-full px-2 flex flex-col gap-2">
-              <button
-                type="button"
-                onClick={() => setView('system')}
-                aria-current={view === 'system' ? 'page' : undefined}
-                className={`w-full min-h-[52px] rounded-xl flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors cursor-pointer ${
-                  view === 'system'
-                    ? 'bg-[#2E86DE] text-white'
-                    : 'text-slate-600 dark:text-slate-400 hover:bg-slate-200/70 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'
-                }`}
-              >
-                <Cpu className="w-5 h-5" />
-                <span>System</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setView('settings')}
-                aria-current={view === 'settings' ? 'page' : undefined}
-                className={`w-full min-h-[52px] rounded-xl flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors cursor-pointer ${
-                  view === 'settings'
-                    ? 'bg-[#2E86DE] text-white'
-                    : 'text-slate-600 dark:text-slate-400 hover:bg-slate-200/70 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'
-                }`}
-              >
-                <Settings className="w-5 h-5" />
-                <span>Settings</span>
-              </button>
+            <div className="w-full px-2 pt-3 border-t border-[#18222B] flex flex-col gap-1.5">
+              {secondaryRail.map((item) => {
+                const active = view === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => setView(item.id)}
+                    aria-current={active ? 'page' : undefined}
+                    className={`w-full min-h-[44px] rounded-xl flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium transition-colors cursor-pointer ${
+                      active
+                        ? 'bg-emerald-600 text-white'
+                        : 'text-slate-400 hover:bg-[#141C23] hover:text-white'
+                    }`}
+                  >
+                    {item.icon}
+                    <span>{item.label}</span>
+                  </button>
+                );
+              })}
             </div>
           </aside>
 
           {/* Main Active Screen */}
           <main className="flex-1 flex flex-col overflow-hidden">
-            {view === 'home' && (
-              <HomeLauncher
+            {view === 'dashboard' && (
+              <DashboardView
+                env={env}
+                allTools={KALI_TOOLS}
                 pinnedTools={pinnedTools}
-                allToolsCount={KALI_TOOLS.length}
-                gridColumns={prefs.gridColumns}
+                recentToolIds={prefs.recentToolIds}
                 monitorMode={shellState.monitorMode}
-                wlanMac={shellState.wlanMac}
-                chrootMounted={chrootMounted}
                 onLaunchTool={handleLaunchTool}
-                onNavigateView={navigateRunnerTarget}
+                onSelectCategory={handleSelectCategory}
+                onNavigateView={navigateTarget}
                 onLock={() => setView('lock')}
               />
             )}
 
-            {view === 'drawer' && (
-              <AppDrawer
+            {view === 'toolbox' && (
+              <ToolboxView
+                env={env}
+                selectedDomain={toolboxDomain}
+                onChangeDomain={setToolboxDomain}
+                mode={toolboxMode}
+                onChangeMode={setToolboxMode}
                 pinnedIds={prefs.pinnedIds}
                 onTogglePin={handleTogglePin}
                 onLaunchTool={handleLaunchTool}
+                renderLabs={() => (
+                  <ToolWorkbench
+                    activeTab={workbenchTab}
+                    onChangeTab={setWorkbenchTab}
+                    fs={shellState.fs}
+                    monitorMode={shellState.monitorMode}
+                    wlanMac={shellState.wlanMac}
+                    onToggleMonitorMode={() =>
+                      setShellState((prev) => ({ ...prev, monitorMode: !prev.monitorMode }))
+                    }
+                    onUpdateMac={(newMac) =>
+                      setShellState((prev) => ({ ...prev, wlanMac: newMac }))
+                    }
+                    onSaveFile={handleSaveFileFromTool}
+                    onRunInTerminal={handleRunInTerminal}
+                  />
+                )}
               />
             )}
 
-            {view === 'terminal' && (
-              <TerminalApp
+            {view === 'command' && (
+              <CommandCentreView
+                profile={commandProfile}
+                onChangeProfile={setCommandProfile}
+                env={env}
+                companionToken={companionToken}
                 shellState={shellState}
                 onUpdateShellState={setShellState}
                 pendingCommand={pendingTerminalCmd}
                 onConsumePendingCommand={() => setPendingTerminalCmd(null)}
-                onNavigateTarget={(target) => navigateRunnerTarget(target)}
+                onNavigateTarget={(target) => navigateTarget(target)}
                 onLock={() => setView('lock')}
+                onProbeKex={handleProbeKex}
               />
             )}
 
-            {view === 'tools' && (
-              <ToolWorkbench
-                activeTab={workbenchTab}
-                onChangeTab={setWorkbenchTab}
-                fs={shellState.fs}
-                monitorMode={shellState.monitorMode}
-                wlanMac={shellState.wlanMac}
-                onToggleMonitorMode={() =>
-                  setShellState((prev) => ({ ...prev, monitorMode: !prev.monitorMode }))
+            {view === 'kex' && (
+              <KexDesktopView
+                env={env}
+                onProbeKex={handleProbeKex}
+                onSendToCommand={handleSendToCommand}
+              />
+            )}
+
+            {view === 'learn' && (
+              <LearningCentreView
+                completedIds={prefs.completedLabIds}
+                onCompleteModule={handleCompleteLab}
+                onTryCommand={handleRunInTerminal}
+              />
+            )}
+
+            {(view === 'nethunter' || view === 'termux') && (
+              <PlatformHubsView
+                key={view}
+                initialHub={view}
+                env={env}
+                companionToken={companionToken}
+                onChangeCompanionToken={setCompanionToken}
+                onUpdateCompanion={(nextCompanion) =>
+                  setEnv((prev) => ({ ...prev, companion: nextCompanion }))
                 }
-                onUpdateMac={(newMac) =>
-                  setShellState((prev) => ({ ...prev, wlanMac: newMac }))
-                }
-                onSaveFile={handleSaveFileFromTool}
-                onRunInTerminal={handleRunInTerminal}
+                onRefreshEnv={() => void refreshEnvironment()}
+                onGoToKex={() => setView('kex')}
+                onGoToSystem={() => setView('system')}
               />
             )}
 
@@ -397,10 +561,10 @@ export default function App() {
 
           {/* Mobile Thumb-Zone Bottom Dock (64px + 28px status bar = 92px < 15% of 844px) */}
           <nav
-            aria-label="Mobile launcher dock"
-            className="lg:hidden h-16 px-2 border-t border-slate-200/80 dark:border-slate-800/90 bg-white/90 dark:bg-[#0F1520]/95 backdrop-blur-md grid grid-cols-5 items-center shrink-0"
+            aria-label="Mobile workstation dock"
+            className="lg:hidden h-16 px-2 border-t border-[#18222B] bg-[#0C1115]/95 backdrop-blur-md grid grid-cols-5 items-center shrink-0"
           >
-            {navItems.map((item) => {
+            {primaryNav.map((item) => {
               const active = view === item.id;
               return (
                 <button
@@ -410,8 +574,8 @@ export default function App() {
                   aria-current={active ? 'page' : undefined}
                   className={`min-h-[48px] rounded-xl flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors cursor-pointer ${
                     active
-                      ? 'text-[#2E86DE]'
-                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
+                      ? 'text-emerald-400'
+                      : 'text-slate-400 hover:text-slate-100'
                   }`}
                 >
                   {item.icon}
