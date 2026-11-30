@@ -1,0 +1,6 @@
+{
+  "name": "Kali Spark Launcher",
+  "description": "Kali Linux NetHunter mobile launcher and penetration testing toolkit built for the Tecno Spark 40, featuring an interactive Zsh terminal, virtual filesystem, visual security tools, and file manager.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}
